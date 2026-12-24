@@ -3,10 +3,11 @@
 [![CI](https://github.com/SYFFIQ/scanlate/actions/workflows/ci.yml/badge.svg)](https://github.com/SYFFIQ/scanlate/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub_Sponsors-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/SYFFIQ)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/syffiq)
 
-Translate Japanese manga, Korean webtoons, and comics **offline on your own PC** — completely free, private, and with no cloud API fees.
+Translate Japanese manga, Korean webtoons, and comics **local** — free, private, and with no cloud API fees.
 
-Instead of a single generic translator, Scanlate mirrors a **real scanlation group** using specialized AI agents:
+Scanlate mirrors a **real scanlation group** using specialized AI agents:
 
 **Page Reader → Cleaner → Translator → Proofreader → Typesetter → Cross-Family QC → Project Lead**
 
@@ -15,7 +16,7 @@ Instead of a single generic translator, Scanlate mirrors a **real scanlation gro
 Drop in a chapter folder, a `.cbz` archive, or a whole series folder, review any flagged lines in the **desktop app** (`Launch Scanlate.bat` / `scanlate gui`) or **browser / home-network app** (`Launch Web UI.bat` / `scanlate ui`), and export ready-to-read `.cbz` files or plain image folders.
 
 ![Scanlate before and after — raw Japanese page vs. cleaned and typeset English](docs/showcase/hero-before-after.png)
-*Sample page from **Tojime no Siora** (OpenMantra, CC BY-NC 4.0) translated offline with Scanlate.*
+*Sample page from **Tojime no Siora** (OpenMantra, CC BY-NC 4.0) translated locally with Scanlate.*
 
 ---
 
@@ -243,7 +244,7 @@ scanlate characters --series "My Series"
 
 ☕ **Buy a student a coffee**
 
-Hi, I'm **Syafiq**, an Information Technology student building Scanlate and other open-source tools in my spare time. If Scanlate saved you time or helped with your workflow, a $5 tip (or any small contribution via **[GitHub Sponsors](https://github.com/sponsors/SYFFIQ)**) goes straight toward coffee, electricity, and keeping development going.
+Hi, I'm **Syafiq**, an Information Technology student building Scanlate and other open-source tools in my spare time. If Scanlate saved you time or helped with your workflow, a $5 tip (or any small contribution via **[Ko-fi](https://ko-fi.com/syffiq)** or **[GitHub Sponsors](https://github.com/sponsors/SYFFIQ)**) goes straight toward coffee, electricity, and keeping development going.
 
 Everything in Scanlate stays **100% free and open source** — no features are ever paywalled. Thank you!
 
