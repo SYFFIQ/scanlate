@@ -1,0 +1,26 @@
+# Comic: English and Malay comics, translated either way (decided 2 Dec). Planned.
+# Built 4 Dec, not yet run on real pages: the English and Malay prompt notes (prompts.py),
+# the untranslated-line check for two Latin-script languages (textrules.py), captions in
+# capitals, and the gutter splitter when Magi v2 finds no panels.
+name: comic
+label: Comic
+status: planned
+description: English and Malay comics, translated either way. Left-to-right panels, Latin-script lettering.
+languages: {source: en, target: ms}
+language_pairs:
+  - {source: en, target: ms}
+  - {source: ms, target: en}
+reading_direction: ltr
+settings:
+  vision:
+    ocr: paddle
+  typeset:
+    uppercase: true
+    uppercase_narration: true   # Western comics letter captions in capitals too
+style_guide:
+  malay_variety: Malaysian Malay (Bahasa Melayu), never Indonesian; keep pronouns matched to character register
+  terms_of_address: keep Malay kinship and address terms (abang, kak, adik, encik, pak cik, mak cik) consistent across the series; override per series if localising into English
+todo:
+  - PP-OCRv6 for English and Latin-script text on real pages
+  - a small creator-permitted English and Malay test set for the gate
+  - pass the comic gate on ten pages

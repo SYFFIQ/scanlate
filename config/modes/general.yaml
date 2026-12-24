@@ -1,0 +1,28 @@
+# General image: posters, signs, screenshots. Planned.
+name: general
+label: General image
+status: planned
+description: Posters, signs and other images with text. Text is matched in size, colour and angle.
+languages: {source: ja, target: en}
+language_pairs:
+  - {source: ja, target: en}
+  - {source: ko, target: en}
+  - {source: en, target: ms}
+  - {source: ms, target: en}
+reading_direction: ltr
+settings:
+  vision:
+    detector: paddle
+    ocr: paddle
+    free_text: translate
+    reading_order: rows
+    inpainter: lama
+    flat_std_threshold: -1.0   # LaMa for every region on posters/signs
+    detector_fallback: vlm
+  typeset:
+    uppercase: false
+    match_style: true
+todo:
+  - PP-OCRv6 text-line detection on real posters and signs
+  - Qwen3.5-9B grounding fallback checked on real posters
+  - pass the general-image gate on ten pages

@@ -1,0 +1,85 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scanlate"
+version = "0.1.0"
+description = "Local-first multi-agent manga, manhwa, and comic translation pipeline with native desktop and browser GUIs"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "SYFFIQ" }]
+keywords = ["manga", "manhwa", "comic", "scanlation", "translation", "ocr", "llm", "langgraph"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6",
+    "httpx>=0.27",
+    "pillow>=10.1",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-sqlite>=3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/SYFFIQ/scanlate"
+Repository = "https://github.com/SYFFIQ/scanlate"
+Issues = "https://github.com/SYFFIQ/scanlate/issues"
+Funding = "https://github.com/sponsors/SYFFIQ"
+
+[project.optional-dependencies]
+# Install PyTorch with CUDA from pytorch.org FIRST, then this extra.
+# Magi v2, xCOMET, and MetricX require transformers 4, so they run in a separate
+# worker venv (.venv-tools) created from requirements-tools.txt.
+vision = ["torch", "transformers>=5.25,<6", "manga-ocr>=0.1.16"]
+# Korean OCR: install PaddlePaddle (GPU build) in a dedicated .venv-ko, then this extra.
+korean = ["paddleocr>=3.0"]
+# Optional Real-ESRGAN upscaling (vision.upscale: esrgan) and diffusion redraw.
+upscale = ["spandrel>=0.4"]
+redraw = ["diffusers>=0.30", "accelerate"]
+# Browser / LAN companion UI (Gradio 6).
+ui = ["gradio>=6.33,<7"]
+# Evaluation text metrics (chrF++).
+eval = ["sacrebleu>=2.4"]
+dev = ["pytest>=8", "ruff>=0.6", "pyright>=1.1.380"]
+
+[project.scripts]
+scanlate = "scanlation.cli:main"
+
+[project.gui-scripts]
+scanlate-gui = "scanlation.gui.app:launch"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scanlation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+reportMissingImports = "warning"
+reportMissingModuleSource = "none"

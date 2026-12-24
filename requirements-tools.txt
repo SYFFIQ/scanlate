@@ -1,0 +1,31 @@
+# Optional worker venv (.venv-tools) for tools that require transformers 4.
+# The main venv uses transformers 5, where Magi v2 remote code and unbabel-comet
+# cannot coexist. The pipeline spawns these tools as isolated subprocesses using
+# `tools_python` in config/pipeline.yaml (or `.venv-tools` in the project folder).
+#
+#   python -m venv .venv-tools
+#   .venv-tools/Scripts/python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#   .venv-tools/Scripts/python.exe -m pip install -r requirements-tools.txt
+#
+# Or run: scripts\install.ps1 -Tools  (Windows) / scripts/install.sh --tools (Linux/macOS)
+
+transformers>=4.49,<5
+numpy<2  # required by unbabel-comet
+
+# xCOMET (`scanlate neural`, eval/xcomet_worker.py)
+unbabel-comet>=2.2.0
+
+# Magi v2 (vision.panel_detector / speakers / detector_fallback: magi)
+timm
+einops
+pulp
+scipy
+shapely
+networkx
+matplotlib
+
+# MetricX-24 (`neural.metricx_repo`, clone of google-research/metricx)
+datasets>=3,<4
+pyarrow<21
+sentencepiece==0.2.0
+accelerate>=0.26

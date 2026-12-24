@@ -1,0 +1,20 @@
+# Consistent LF line endings everywhere; Windows batch and PowerShell scripts stay CRLF.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never convert line endings or diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.bmp binary
+*.ttf binary
+*.otf binary
+*.sqlite binary
+*.pt binary
+*.pth binary
+*.safetensors binary
+*.gguf binary

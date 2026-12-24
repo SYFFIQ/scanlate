@@ -1,0 +1,39 @@
+# Python caches and build output
+__pycache__/
+*.pyc
+.venv/
+.venv-tools/
+.venv-ko/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets
+.env
+
+# pipeline outputs, raws and model weights never go into git
+work/
+demo_out/
+raws/
+models/
+
+# Series memory / checkpoint databases
+*.sqlite
+*.db
+
+# Model weights wherever they end up
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.gguf
+
+# Local-only backups (e.g. archived Claude setup files)
+backup/
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -1,0 +1,186 @@
+# Configuration A: fully local and free. RTX 3080 (10 GB VRAM), 32 GB RAM.
+# Every agent calls a role defined here. Swapping a model, an API or an ablation
+# is an edit to this file (or a --preset on the command line), not a code change.
+
+work_dir: work
+
+models:
+  translator: &qwen
+    provider: openai_compat
+    base_url: http://localhost:11434/v1   # Ollama's OpenAI-compatible endpoint
+    model: qwen3.5:9b                     # ollama pull qwen3.5:9b
+    vision: true
+    temperature: 0.2
+    max_tokens: 2048
+    reasoning_effort: none                # thinking off for translation calls
+    seed: 0
+  proofreader:
+    <<: *qwen
+    vision: false                         # text-only prompt, same model
+  director:
+    <<: *qwen
+    vision: false
+  ocr:                                    # only used when vision.ocr is "vlm"
+    <<: *qwen
+  qc:
+    provider: openai_compat
+    base_url: http://localhost:11434/v1
+    model: gemma4:e4b                     # different family from the translator on purpose
+    vision: true                          # upgrade path: gemma4:12b or gemma4:26b
+    temperature: 0.0
+    reasoning_effort: none
+    seed: 0
+
+  # Third-provider judge for `scanlate judge` (evaluation only, never used in a run).
+  # Pick a model family that is neither the translator's nor QC's.
+  # judge:
+  #   provider: openai_compat
+  #   base_url: https://generativelanguage.googleapis.com/v1beta/openai
+  #   model: <a Gemini model id>
+  #   api_key_env: GEMINI_API_KEY
+  #   vision: true
+  #   temperature: 0.0
+  #   reasoning_effort: null
+  #   ollama_unload: false
+
+  # B-MT baseline (`--preset bmt`, `scanlate ablate --presets full,b1,bmt`; never used in a
+  # normal run): TranslateGemma 12B translates each line alone with its own trained prompt.
+  # Gemma licence. Uncomment after `ollama pull translategemma:12b` (8.1 GB); `scanlate
+  # doctor` checks every model listed here.
+  # bmt:
+  #   provider: openai_compat
+  #   base_url: http://localhost:11434/v1
+  #   model: translategemma:12b
+  #   vision: false
+  #   temperature: 0.0
+  #   max_tokens: 512
+  #   json_schema: false
+  #   reasoning_effort: null              # no thinking switch to send
+  #   seed: 0
+
+  # Configuration B example: Gemini free tier as QC or eval judge.
+  # qc:
+  #   provider: openai_compat
+  #   base_url: https://generativelanguage.googleapis.com/v1beta/openai
+  #   model: <a Gemini model id>
+  #   api_key_env: GEMINI_API_KEY
+  #   vision: true
+  #   reasoning_effort: null
+  #   ollama_unload: false
+
+# Translator choices: `scanlate run --translator NAME` or the app's Translator dropdown.
+# The chosen model also proofreads and closes the chapter; QC always runs on another model
+# family (Qwen translator -> gemma4:e4b, Gemma translator -> Qwen3.5-9B). Without a choice
+# the roles under models: are used as written (today's default: Qwen + gemma4:e4b QC).
+# speed is the label in the menus: fast, balanced or best on the 3080.
+translators:
+  - name: qwen3.5-9b
+    speed: fast                           # measured: 11 s a page, peak 8.5 GB (run 6)
+    model:
+      <<: *qwen
+      label: Qwen3.5-9B (Ollama)
+      family: qwen
+  - name: gemma4-12b
+    speed: balanced                       # not yet run on the 3080 (CHECKLIST phase 5)
+    model:
+      backend: ollama
+      base_url: http://localhost:11434/v1
+      model: gemma4:12b-it-qat            # ollama pull gemma4:12b-it-qat (7.0 GB + 0.18 GB image projector)
+      label: Gemma 4 12B (Ollama)
+      family: gemma
+      vision: true
+      temperature: 0.2
+      max_tokens: 2048
+      reasoning_effort: none              # thinking off, as for the gemma4:e4b QC model
+      seed: 0
+  - name: gemma4-26b
+    speed: best
+    model:                                # llama.cpp router mode (see config/llamacpp-models.ini)
+      backend: llamacpp
+      base_url: http://localhost:8080/v1
+      model: gemma-4-26b-a4b              # its section name in config/llamacpp-models.ini
+      label: Gemma 4 26B-A4B (llama.cpp)
+      family: gemma
+      vision: true
+      temperature: 0.2
+      max_tokens: 2048
+      reasoning_effort: null
+      seed: 0
+      extra_body:
+        chat_template_kwargs: {enable_thinking: false}
+
+vision:
+  detector: rtdetr                        # rtdetr | contour (classical, no model)
+  detector_repo: ogkalu/comic-text-and-bubble-detector
+  det_threshold: 0.35
+  ocr: manga_ocr                          # manga_ocr (Japanese) | paddle (Korean, Chinese) | vlm | sidecar (tests)
+  inpainter: lama                         # lama | opencv | diffusion (redraw; `redraw` extra)
+  lama_path: models/anime-manga-big-lama.pt
+  device: auto
+  free_text: skip                         # text outside bubbles (SFX, signs): skip | translate
+  skip_margin_text: true                  # never typeset the magazine's margin text
+  sfx_glyph_ratio: 0.07                   # bubble text with glyphs this big (of page width) is an SFX
+  reading_order: panels                   # panels (find panels, read each in turn) | rows
+  split_tall_pages: true                  # cut webtoon strips at blank rows
+  split_target_height: 1600
+  upscale: none                           # none | lanczos | esrgan (small raws; `upscale` extra)
+  upscale_min_width: 1000                 # pages narrower than this are enlarged to it
+  upscaler_path: models/RealESRGAN_x4plus_anime_6B.pth
+
+typeset:
+  fonts: {}                               # e.g. {default: fonts/YourComicFont.ttf, narration: fonts/Other.ttf}
+  min_size_ratio: 0.013                   # of page width
+  max_size_ratio: 0.032
+  bubble_shape: mask                      # mask: fit text to the traced outline | ellipse
+  inner_ratio: 0.78                       # usable share of a bubble's box (ellipse fallback)
+  line_spacing: 1.1
+  uppercase: true
+
+# SFX subtitles (phase 7): a small English sound word beside each sound effect left in the
+# art (ゴゴゴ -> RUMBLE). Nothing is erased. Off by default and in every evaluation run.
+sfx:
+  mode: "off"                             # off | subtitle (quoted: YAML reads a bare off as false)
+  size_ratio: 0.016                       # label font size, of page width
+  use_model: true                         # the vision LLM reads SFX the sound-word table lacks
+  sound_words: {}                         # extra kana -> word entries, e.g. {ズドン: KA-BOOM}
+
+memory:
+  similar_lines: 4
+  summaries: 3
+  budget_tokens: 2500
+  auto_lock: true
+  auto_lock_min_seen: 2                   # lock a term once it has been seen twice with one translation
+
+pipeline:
+  source_lang: ja
+  target_lang: en
+  max_qc_rounds: 2
+  fix_severity: major                     # minor tickets are recorded but do not trigger a fix round
+  qc_line_revisions: 1                    # LLM QC sends a line back at most this often
+  human_review: on_tickets                # on_tickets | always | never
+  use_memory: true                        # the switches below are the ablations
+  use_image: true
+  use_proofreader: true
+  use_qc: true
+  use_llm_qc: true
+
+# B0 baseline (`scanlate b0`, or `scanlate ablate --presets full,b0,...`): manga-image-translator
+# run from its own clone and venv (Python 3.12). See README.md for setup details.
+# b0:
+#   repo: C:/tools/manga-image-translator
+#   python: C:/tools/manga-image-translator/venv/Scripts/python.exe
+#   translator: sugoi                     # offline ja -> en; m2m100_hf or nllb for Korean
+#   use_gpu: true
+#   settings:                             # merged into its JSON config (its own keys)
+#     detector: {detector: default, detection_size: 2048}
+#     ocr: {ocr: 48px}
+#     inpainter: {inpainter: lama_large}
+
+# Learned metrics for `scanlate neural` and `scanlate ablate --neural` (evaluation only).
+# Defaults shown; set metricx_repo to use MetricX-24 (see requirements-tools.txt).
+# neural:
+#   xcomet_model: Unbabel/XCOMET-XL         # gated: accept its licence, huggingface-cli login
+#   xcomet_half: true                       # fp16 so the 3.5B model fits in 10 GB
+#   metricx_repo: C:/tools/metricx          # clone of google-research/metricx
+#   metricx_model: google/metricx-24-hybrid-xl-v2p6-bfloat16
+#   metricx_tokenizer: google/mt5-xl

@@ -1,0 +1,29 @@
+# Manhwa: Korean webtoons and manhwa to English. Ready (16-page RTX 3080 gate passed on
+# Webtoon_상남자 ch. 1 via the .venv-ko PaddleOCR worker, D53 gutter stitching, Lanczos
+# upscaling, LaMa cleaning, and sentence-case typesetting).
+name: manhwa
+label: Manhwa
+status: ready
+description: Korean manhwa and webtoons to English. Left-to-right, tall strips, sentence case.
+languages: {source: ko, target: en}
+reading_direction: ltr
+settings:
+  vision:
+    ocr: paddle
+    upscale: lanczos
+    split_tall_pages: true
+    stitch_strips: true
+    inpainter: lama
+    flat_std_threshold: 6.0
+  typeset:
+    uppercase: false
+# The Korean honorific policy (4 Dec; before, it lived in the Korean prompt note). A new
+# manhwa series starts with this style guide, and the translator sees it with every page.
+# No example names (D39). A series still on the old guide moves to this one
+# (modes.RETIRED_STYLE_GUIDES).
+style_guide:
+  honorifics: keep Korean terms of address romanised, spelled the same way every time, also between people who are not related - kinship terms hyung, oppa, noona, unnie; school and work seniority sunbae, hoobae; suffixes joined with a hyphen, -ssi and -nim
+  speech_levels: show the shift between banmal (casual or rude) and jondaetmal (polite) in English word choice, never with notes or added honorifics
+  name_order: given name first, family name second
+  target_language: English only
+todo: []

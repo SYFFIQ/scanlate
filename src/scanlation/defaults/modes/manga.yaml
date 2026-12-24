@@ -1,0 +1,23 @@
+# Manga: Japanese manga to English. The only ready mode. It reproduces the pipeline as it
+# ran before the mode layer: right-to-left reading, manga-ocr, uppercase lettering in the
+# bundled Comic Neue (typeset.fonts empty), and text outside bubbles left in the art.
+name: manga
+label: Manga
+status: ready
+description: Japanese manga to English. Right-to-left pages, vertical text, uppercase lettering.
+languages: {source: ja, target: en}
+reading_direction: rtl
+settings:
+  vision:
+    ocr: manga_ocr
+    free_text: skip
+  typeset:
+    uppercase: true
+# Default style guide for a new manga series;
+# the translator sees it with every page. No example names (D39: the old examples
+# "Akane-senpai, Yuki-chan" and "Yuki Tanaka" turned up as speakers and characters in run 9).
+# A series that still has the old guide is moved to this one (modes.RETIRED_STYLE_GUIDES).
+style_guide:
+  honorifics: keep Japanese honorifics as written, joined to the name with a hyphen (-san, -kun, -chan, -senpai, -sama)
+  name_order: given name first, family name second
+  target_language: English only
